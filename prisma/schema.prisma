@@ -1,0 +1,60 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Patient {
+  id        String   @id @default(uuid())
+  name      String
+  age       Int
+  phone     String   @unique
+  village   String
+  createdAt DateTime @default(now())
+
+  triageAssessments TriageAssessment[]
+  prescriptions     Prescription[]
+}
+
+model TriageAssessment {
+  id            String   @id @default(uuid())
+  patient       Patient  @relation(fields: [patientId], references: [id])
+  patientId     String
+  symptoms      String   // Using String to store JSON payload easily in SQLite, or String
+  imageUrl      String?  // Base64
+  baseRiskLevel String   // LOW, MODERATE, HIGH, CRITICAL
+  syncedStatus  Boolean  @default(false)
+  createdAt     DateTime @default(now())
+}
+
+model Prescription {
+  id        String   @id @default(uuid())
+  patient   Patient  @relation(fields: [patientId], references: [id])
+  patientId String
+  medicines String   // JSON string
+  notes     String?
+  createdAt DateTime @default(now())
+}
+
+model Pharmacy {
+  id         String     @id @default(uuid())
+  name       String
+  distanceKm Float
+  phone      String?
+  isPartner  Boolean
+  medicines  Medicine[]
+}
+
+model Medicine {
+  id         String   @id @default(uuid())
+  name       String
+  inStock    Boolean  @default(false)
+  pharmacy   Pharmacy @relation(fields: [pharmacyId], references: [id])
+  pharmacyId String
+}
